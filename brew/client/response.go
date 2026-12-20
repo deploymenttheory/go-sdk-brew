@@ -18,7 +18,7 @@ func (t *Transport) validateResponse(resp *resty.Response, method, path string) 
 			zap.Int("status_code", resp.StatusCode()))
 		return nil
 	}
-	if !resp.IsError() && bodyLen > 0 {
+	if !resp.IsStatusFailure() && bodyLen > 0 {
 		contentType := resp.Header().Get("Content-Type")
 		if contentType != "" && !strings.HasPrefix(contentType, "application/json") {
 			t.logger.Warn("Unexpected Content-Type in response",
@@ -35,7 +35,7 @@ func IsResponseSuccess(resp *resty.Response) bool {
 	if resp == nil {
 		return false
 	}
-	return resp.IsSuccess()
+	return resp.IsStatusSuccess()
 }
 
 // IsResponseError returns true if the response status code is 4xx or 5xx.
@@ -43,7 +43,7 @@ func IsResponseError(resp *resty.Response) bool {
 	if resp == nil {
 		return false
 	}
-	return resp.IsError()
+	return resp.IsStatusFailure()
 }
 
 // GetResponseHeader returns a header value from the response by key.
